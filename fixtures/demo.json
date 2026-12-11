@@ -1,0 +1,314 @@
+[
+  {
+    "action": "stage-battery-bays",
+    "data": {
+      "name": "opening-edition",
+      "baseline": "assisted-bay",
+      "ttl": 90,
+      "budget": 175,
+      "min_sample": 1,
+      "scope_floor": 1,
+      "holdout_bp": 0,
+      "entries": [
+        {
+          "key": "assisted-bay",
+          "label": "assisted-bay public output",
+          "plug": "t4",
+          "nominal": 15200,
+          "assisted": true
+        },
+        {
+          "key": "smart-bay",
+          "label": "smart-bay public output",
+          "plug": "t4",
+          "nominal": 15200,
+          "assisted": false
+        },
+        {
+          "key": "partial-row"
+        }
+      ]
+    },
+    "expect": {
+      "edition": 1,
+      "accepted": 2
+    }
+  },
+  {
+    "action": "activate-bay-types",
+    "data": {
+      "edition": 1,
+      "epoch": 0,
+      "at": 80
+    },
+    "expect": {
+      "edition": 1,
+      "epoch": 1
+    }
+  },
+  {
+    "action": "bind-bay-sensor",
+    "data": {
+      "scope": "market-dock",
+      "key": "assisted-bay",
+      "expected_generation": 0,
+      "at": 90
+    },
+    "expect": {
+      "generation": 1
+    }
+  },
+  {
+    "action": "import-bay-telemetry",
+    "data": {
+      "scope": "market-dock",
+      "key": "assisted-bay",
+      "generation": 1,
+      "sequence": 1,
+      "schema": 1,
+      "at": 100,
+      "payload": {
+        "full_wh": 510,
+        "percent": 65,
+        "plug": "t4"
+      }
+    },
+    "expect": {
+      "recorded": "usable"
+    }
+  },
+  {
+    "action": "bind-bay-sensor",
+    "data": {
+      "scope": "market-dock",
+      "key": "smart-bay",
+      "expected_generation": 0,
+      "at": 90
+    },
+    "expect": {
+      "generation": 1
+    }
+  },
+  {
+    "action": "import-bay-telemetry",
+    "data": {
+      "scope": "market-dock",
+      "key": "smart-bay",
+      "generation": 1,
+      "sequence": 1,
+      "schema": 2,
+      "at": 100,
+      "payload": {
+        "full_wh": 520,
+        "available_wh": 450,
+        "reserve_wh": 20,
+        "pack_mv": 15220,
+        "cell_mv": [
+          3780,
+          3820,
+          3810,
+          3810
+        ],
+        "plug": "t4"
+      }
+    },
+    "expect": {
+      "recorded": "usable"
+    }
+  },
+  {
+    "action": "choose-swap-bay",
+    "data": {
+      "scope": "market-dock",
+      "at": 110,
+      "receipt": "result-1",
+      "plug": "t4",
+      "min_wh": 230,
+      "max_spread_mv": 90
+    },
+    "expect": {
+      "selected": "smart-bay",
+      "epoch": 1
+    }
+  },
+  {
+    "action": "record-swap-outcome",
+    "data": {
+      "receipt": "result-1",
+      "event": "feedback-1",
+      "at": 112,
+      "received": 113,
+      "label": "battery_collected"
+    },
+    "expect": {
+      "recorded": true,
+      "item": "smart-bay"
+    }
+  },
+  {
+    "action": "import-bay-telemetry",
+    "data": {
+      "scope": "market-dock",
+      "key": "smart-bay",
+      "generation": 1,
+      "sequence": 2,
+      "schema": 2,
+      "at": 120,
+      "payload": {
+        "full_wh": 520,
+        "available_wh": 450,
+        "reserve_wh": 20,
+        "pack_mv": 15310,
+        "cell_mv": [
+          3780,
+          3820,
+          3810,
+          3810
+        ],
+        "plug": "t4"
+      }
+    },
+    "expect": {
+      "recorded": "usable"
+    }
+  },
+  {
+    "action": "diagnose-current-inputs",
+    "data": {
+      "scope": "market-dock",
+      "at": 121,
+      "receipt": "degraded",
+      "plug": "t4",
+      "min_wh": 230,
+      "max_spread_mv": 90
+    },
+    "expect": {
+      "violations": 1,
+      "findings": [
+        {
+          "key": "smart-bay",
+          "causes": [
+            "series_voltage_residual"
+          ],
+          "generation": 1,
+          "sequence": 2,
+          "state": "fresh",
+          "observed_at": 120
+        }
+      ]
+    }
+  },
+  {
+    "action": "choose-swap-bay",
+    "data": {
+      "scope": "market-dock",
+      "at": 121,
+      "receipt": "degraded",
+      "plug": "t4",
+      "min_wh": 230,
+      "max_spread_mv": 90
+    },
+    "expect": {
+      "selected": "assisted-bay"
+    }
+  },
+  {
+    "action": "compare-receipt-inputs",
+    "data": {
+      "receipt": "result-1",
+      "at": 121
+    },
+    "expect": {
+      "repeatable_inputs": false
+    }
+  },
+  {
+    "action": "import-bay-telemetry",
+    "data": {
+      "scope": "market-dock",
+      "key": "smart-bay",
+      "generation": 1,
+      "sequence": 3,
+      "schema": 2,
+      "at": 122,
+      "payload": {
+        "full_wh": 520,
+        "available_wh": 450,
+        "reserve_wh": 20,
+        "pack_mv": 15220,
+        "cell_mv": [
+          3780,
+          3820,
+          3810,
+          3810
+        ],
+        "plug": "t4"
+      }
+    },
+    "expect": {
+      "recorded": "usable"
+    }
+  },
+  {
+    "action": "diagnose-current-inputs",
+    "data": {
+      "scope": "market-dock",
+      "at": 123,
+      "receipt": "recovered",
+      "plug": "t4",
+      "min_wh": 230,
+      "max_spread_mv": 90
+    },
+    "expect": {
+      "violations": 0,
+      "findings": []
+    }
+  },
+  {
+    "action": "choose-swap-bay",
+    "data": {
+      "scope": "market-dock",
+      "at": 123,
+      "receipt": "recovered",
+      "plug": "t4",
+      "min_wh": 230,
+      "max_spread_mv": 90
+    },
+    "expect": {
+      "selected": "smart-bay"
+    }
+  },
+  {
+    "action": "import-bay-telemetry",
+    "data": {
+      "scope": "market-dock",
+      "key": "smart-bay",
+      "generation": 1,
+      "sequence": 4,
+      "schema": 2,
+      "at": 121,
+      "payload": {
+        "full_wh": 520,
+        "available_wh": 450,
+        "reserve_wh": 20,
+        "pack_mv": 15220,
+        "cell_mv": [
+          3780,
+          3820,
+          3810,
+          3810
+        ],
+        "plug": "t4"
+      }
+    },
+    "error": 409
+  },
+  {
+    "action": "sample-outcomes",
+    "data": {
+      "scope": "market-dock",
+      "epoch": 1,
+      "at": 129
+    }
+  }
+]

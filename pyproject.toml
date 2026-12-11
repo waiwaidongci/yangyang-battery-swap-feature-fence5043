@@ -1,0 +1,5 @@
+[project]
+name = "yangyang-battery-swap-feature-fence"
+version = "1.0.0"
+requires-python = "==3.11.2"
+dependencies = []
