@@ -86,6 +86,13 @@ def view(db, scope, key, at, ttl):
     result = {'state': state, 'generation': generation, 'values': {}}
     if state == 'disabled':
         return result
+    # 一旦该代表送修即暂停荐仓，即使后续帧转绿也保持 withdrawn，直到换代表。
+    suspension = db.execute('''SELECT order_id,suspended_at FROM meter_suspension
+        WHERE scope=? AND meter=? AND generation=?''', (scope, key, generation)).fetchone()
+    if suspension is not None:
+        return {**result, 'state': 'withdrawn',
+                'withdrawal': {'reason': 'repair_suspension', 'order': suspension['order_id'],
+                               'suspended_at': suspension['suspended_at']}}
     rows = db.execute('''SELECT * FROM live_frame WHERE scope=? AND item=? AND generation=? AND at<=?
         ORDER BY sequence DESC''', (scope, key, generation, at))
     newest = rows.fetchone()

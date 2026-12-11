@@ -128,6 +128,8 @@ def context(data):
 
 
 def invariant(item, frame, query):
+    if frame.get('state') == 'withdrawn':
+        return ['meter_withdrawn_for_repair']
     if frame['state'] != 'fresh':
         return ['reading_not_current']
     value = frame['values']

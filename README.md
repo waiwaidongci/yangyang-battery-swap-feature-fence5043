@@ -47,6 +47,8 @@ service/             业务服务包
     events.py          Attribute feedback and report bounded samples by publication epoch.
     live_sources.py    Keep an ordered live feed with quarantined payloads and source binding epochs.
     strategy.py        Decision inputs, operator previews, and the service-specific policy.
+    calibration.py     Calibration-card sequential rules and exact error/occupancy promises.
+    recheck.py         Meter recheck orders, repair sign-off, suspension, and shift estimates.
     workflow.py        Wire the operator's actions to publication, input, and exposure transactions.
 tests/               领域规则、持久化、HTTP 与 CLI 的回归测试
 fixtures/            演示步骤及可复用业务示例输入
@@ -63,4 +65,5 @@ Makefile             test、demo 和 run 快捷命令
 
 - [HTTP 接口](docs/API.md)与[HTTP 示例请求](examples/actions.http)
 - [端到端演示](docs/SCENARIO.md)
+- [监测表复检单](docs/RECHECK.md)
 - [备份与恢复](docs/OPERATIONS.md)

@@ -27,6 +27,7 @@ def configure(db):
 def evaluate(db, request, active, policy):
     candidate_status = {}
     for key in active['entries']:
+        # live_sources.view 已把送修暂停的代表标成 withdrawn，换代表后按新读数荐仓。
         candidate_status[key] = live_sources.view(db, request['scope'], key, request['at'], active['ttl'])
     history = events.current(db, request['scope'], active['epoch'], request['at'])
     digest = blake2s(f"{active['edition']}:{policy.assignment_key(request)}".encode(), digest_size=8).digest()

@@ -141,3 +141,122 @@ Content-Type: application/json
   "min_wh": 230,
   "max_spread_mv": 90
 }
+
+###
+
+# 8. Register the bench calibration card (1/4 vs 3/4 red, caps 17% / 31%, 3 reads)
+POST {{base}}/v1/actions/register-calibration-card
+Content-Type: application/json
+
+{
+  "card": "bench-default",
+  "at": 200,
+  "good_red_pct": 25,
+  "bad_red_pct": 75,
+  "false_repair_cap_bp": 1700,
+  "false_close_cap_bp": 3100,
+  "max_reads": 3
+}
+
+###
+
+# 9. Open a recheck order against the currently bound meter generation
+POST {{base}}/v1/actions/open-recheck-order
+Content-Type: application/json
+
+{
+  "order": "recheck-1",
+  "scope": "market-dock",
+  "meter": "smart-bay",
+  "card": "bench-default",
+  "at": 210
+}
+
+###
+
+# 10. First post-opening frame: red (series residual 41 mV), advice = continue
+POST {{base}}/v1/actions/import-recheck-reading
+Content-Type: application/json
+
+{
+  "order": "recheck-1",
+  "frame_seq": 1,
+  "at": 220,
+  "schema": 2,
+  "payload": {
+    "full_wh": 520,
+    "available_wh": 450,
+    "reserve_wh": 20,
+    "pack_mv": 15256,
+    "cell_mv": [
+      3800,
+      3810,
+      3805,
+      3800
+    ],
+    "plug": "t4"
+  }
+}
+
+###
+
+# 11. Second frame: green, advice = continue
+POST {{base}}/v1/actions/import-recheck-reading
+Content-Type: application/json
+
+{
+  "order": "recheck-1",
+  "frame_seq": 2,
+  "at": 230,
+  "schema": 2,
+  "payload": {
+    "full_wh": 520,
+    "available_wh": 450,
+    "reserve_wh": 20,
+    "pack_mv": 15215,
+    "cell_mv": [
+      3800,
+      3810,
+      3805,
+      3800
+    ],
+    "plug": "t4"
+  }
+}
+
+###
+
+# 12. Third frame: green, final disposition = finish (RGG and GGR match)
+POST {{base}}/v1/actions/import-recheck-reading
+Content-Type: application/json
+
+{
+  "order": "recheck-1",
+  "frame_seq": 3,
+  "at": 240,
+  "schema": 2,
+  "payload": {
+    "full_wh": 520,
+    "available_wh": 450,
+    "reserve_wh": 20,
+    "pack_mv": 15215,
+    "cell_mv": [
+      3800,
+      3810,
+      3805,
+      3800
+    ],
+    "plug": "t4"
+  }
+}
+
+###
+
+# 13. Shift estimate from this card's finalized orders
+POST {{base}}/v1/actions/recheck-shift-estimate
+Content-Type: application/json
+
+{
+  "scope": "market-dock",
+  "card": "bench-default"
+}
